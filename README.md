@@ -1,5 +1,7 @@
 # LM35 temperature measurement with op-amp signal conditioning
 
+Repository owner: [S Shashank Sphoorthi](https://github.com/sphoorthi340-bit).
+
 This prototype conditions the output of an LM35 sensor with an LM358 non-inverting amplifier and an RC low-pass filter. An ESP32 reads the conditioned voltage, applies a temperature calibration, and reports to an OLED and the serial monitor.
 
 ![Original breadboard prototype](assets/setup_3.jpg)
