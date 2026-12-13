@@ -1,55 +1,63 @@
-#include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
+#include <Wire.h>
+#include "temperature_calibration.h"
 
-// OLED display dimensions
-#define SCREEN_WIDTH 128
-#define SCREEN_HEIGHT 64
-#define OLED_RESET -1
-Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+constexpr int SENSOR_PIN = 35;
+constexpr uint8_t OLED_ADDRESS = 0x3C;
+constexpr int SAMPLE_COUNT = 8;
 
-// LM35 Sensor Pin
-const int lm35Pin = 35; 
+Adafruit_SSD1306 display(128, 64, &Wire, -1);
+bool displayReady = false;
 
 void setup() {
   Serial.begin(115200);
-
-  // Initialize the OLED display (Address 0x3C for 128x64)
-  if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) { 
-    Serial.println(F("SSD1306 allocation failed"));
-    for(;;); // Loop forever if screen fails
+  analogReadResolution(12);
+  analogSetPinAttenuation(SENSOR_PIN, ADC_11db);
+  Wire.begin(21, 22);
+  Wire.beginTransmission(OLED_ADDRESS);
+  displayReady = Wire.endTransmission() == 0 &&
+                 display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS, true, false);
+  if (!displayReady) {
+    Serial.println("OLED unavailable. Measurements continue over serial.");
   }
-  
-  display.clearDisplay();
-  display.setTextColor(SSD1306_WHITE);
 }
 
 void loop() {
-  // 1. Read the raw analog value (ESP32 ADC is 12-bit: 0 to 4095)
-  int analogValue = analogRead(lm35Pin);
-  
-  // 2. Convert the raw value to voltage (ESP32 logic level is 3.3V)
-  float sensorVoltage = analogValue * (3.3 / 4095.0);
-  
-  // 3. Apply the custom hardware calibration multiplier
-  float temperatureC = sensorVoltage * 82.0;
+  uint32_t totalMillivolts = 0;
+  bool withinRange = true;
+  for (int i = 0; i < SAMPLE_COUNT; ++i) {
+    const uint32_t sample = analogReadMilliVolts(SENSOR_PIN);
+    totalMillivolts += sample;
+    withinRange &= sample >= MIN_ADC_MILLIVOLTS && sample <= MAX_ADC_MILLIVOLTS;
+    delay(4);
+  }
+  const float millivolts = static_cast<float>(totalMillivolts) / SAMPLE_COUNT;
+  float temperatureC = 0;
+  const bool valid = withinRange && calculateTemperature(millivolts, CALIBRATION, temperatureC);
+  if (valid) {
+    Serial.printf("adc_mv=%.1f temperature_c=%.1f\n", millivolts, temperatureC);
+  } else {
+    Serial.printf("adc_mv=%.1f temperature_unavailable\n", millivolts);
+  }
 
-  // 4. Draw to the OLED
-  display.clearDisplay();
-  
-  // Top Title
-  display.setTextSize(1);
-  display.setCursor(12, 5);
-  display.print("SMART THERMOSTAT");
-  
-  // Main Temperature Display
-  display.setTextSize(3); 
-  display.setCursor(20, 25);
-  display.print(temperatureC, 1); // 1 decimal place for that 30.1C look
-  display.print("C");
-  
-  display.display(); // Push the graphics to the screen
-  
-  // Wait 1 second before the next reading
-  delay(1000); 
+  if (displayReady) {
+    display.clearDisplay();
+    display.setTextColor(SSD1306_WHITE);
+    display.setTextSize(1);
+    display.setCursor(0, 5);
+    display.print("LM35 Temperature");
+    display.setCursor(0, 25);
+    if (valid) {
+      display.setTextSize(3);
+      display.printf("%.1f C", temperatureC);
+    } else {
+      display.println("Reading unavailable");
+    }
+    display.setTextSize(1);
+    display.setCursor(0, 55);
+    display.printf("ADC %.1f mV", millivolts);
+    display.display();
+  }
+  delay(1000);
 }
