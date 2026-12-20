@@ -10,7 +10,7 @@ This prototype conditions the output of an LM35 sensor with an LM358 non-inverti
 
 ![Ideal signal-chain calculation captured from the working build](docs/lab/walkthrough.gif)
 
-Static fallback: Working calculator with a 25 °C input](docs/lab/preview-1440.png)
+Static fallback: ![Working calculator with a 25 °C input](docs/lab/preview-1440.png)
 
 Change temperature and watch the sensor, gain and configured ADC limit. The default 5× gain reflects the reported simulation; the individual resistor and RC values are illustrative because assembled values are undocumented. The initial firmware conversion is shown separately from ideal temperature. Reset restores the simulation preset.
 
