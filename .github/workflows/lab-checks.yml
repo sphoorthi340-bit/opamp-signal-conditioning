@@ -1,0 +1,14 @@
+name: Signal chain checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/lab.test.mjs
+      - run: g++ -std=c++11 -Wall -Wextra -Werror -I. tests/temperature_calibration_test.cpp -o temperature_test && ./temperature_test

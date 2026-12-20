@@ -4,6 +4,27 @@ Repository owner: [S Shashank Sphoorthi](https://github.com/sphoorthi340-bit).
 
 This prototype conditions the output of an LM35 sensor with an LM358 non-inverting amplifier and an RC low-pass filter. An ESP32 reads the conditioned voltage, applies a temperature calibration, and reports to an OLED and the serial monitor.
 
+## Try the signal chain
+
+![Working calculator with a 25 °C input](docs/lab/preview-1440.png)
+
+Change temperature and watch the sensor, gain and configured ADC limit. The default 5× gain reflects the reported simulation; the individual resistor and RC values are illustrative because assembled values are undocumented. The initial firmware conversion is shown separately from ideal temperature. Reset restores the simulation preset.
+
+Run `python -m http.server 3000 --directory docs/lab` and open localhost:3000. This is an ideal browser simulation, not bench evidence. The original firmware and prototype remain below.
+
+| Component | Technology | Purpose / tradeoff |
+|---|---|---|
+| Sensor | LM35 | Nominal 10 mV/°C input; ideal model |
+| Amplifier and filter | LM358, RC | Gain and bandwidth; limits require actual circuit characterization |
+| Host calculator | Browser ES modules | Instant local math; no server or device connection |
+| Firmware | ESP32 calibrated ADC, OLED | Eight-sample averaging and configured range check |
+
+### Verification and deployment
+
+`node tests/lab.test.mjs` checks three known conversions, clipping, RC response, missing calibration and firmware conversion. The C++ test below checks the actual firmware helper. Desktop and 390 px emulated-phone captures are included; hardware and physical-phone checks remain unverified.
+
+The existing portfolio Pages site will distribute a copy of `docs/lab`; this repository remains its source of truth. Free eligibility is based on public-repository GitHub Pages; no external calls, paid services or keys. Rollback: revert this task's commit and republish the portfolio. Source: [math](docs/lab/math.mjs), [UI](docs/lab/lab.mjs), [calibration](temperature_calibration.h).
+
 ![Original breadboard prototype](assets/setup_3.jpg)
 
 ```mermaid
