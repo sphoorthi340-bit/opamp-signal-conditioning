@@ -1,12 +1,16 @@
 # LM35 temperature measurement with op-amp signal conditioning
 
+[Explore the signal chain](https://sphoorthi340-bit.github.io/Tech-Portfolio-Website/demos/signal/) · [How it works](https://sphoorthi340-bit.github.io/Tech-Portfolio-Website/projects/signal/)
+
 Repository owner: [S Shashank Sphoorthi](https://github.com/sphoorthi340-bit).
 
 This prototype conditions the output of an LM35 sensor with an LM358 non-inverting amplifier and an RC low-pass filter. An ESP32 reads the conditioned voltage, applies a temperature calibration, and reports to an OLED and the serial monitor.
 
 ## Try the signal chain
 
-![Working calculator with a 25 °C input](docs/lab/preview-1440.png)
+![Ideal signal-chain calculation captured from the working build](docs/lab/walkthrough.gif)
+
+Static fallback: ![Working calculator with a 25 °C input](docs/lab/preview-1440.png)
 
 Change temperature and watch the sensor, gain and configured ADC limit. The default 5× gain reflects the reported simulation; the individual resistor and RC values are illustrative because assembled values are undocumented. The initial firmware conversion is shown separately from ideal temperature. Reset restores the simulation preset.
 
