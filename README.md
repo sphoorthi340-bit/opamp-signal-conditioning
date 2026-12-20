@@ -23,7 +23,7 @@ Run `python -m http.server 3000 --directory docs/lab` and open localhost:3000. T
 
 `node tests/lab.test.mjs` checks three known conversions, clipping, RC response, missing calibration and firmware conversion. The C++ test below checks the actual firmware helper. Desktop and 390 px emulated-phone captures are included; hardware and physical-phone checks remain unverified.
 
-The Pages workflow publishes only `docs/lab` from main. Free eligibility is based on public-repository GitHub Pages; no external calls, paid services or keys. Rollback: revert this task's commit and rerun deployment. Source: [math](docs/lab/math.mjs), [UI](docs/lab/lab.mjs), [calibration](temperature_calibration.h).
+The existing portfolio Pages site will distribute a copy of `docs/lab`; this repository remains its source of truth. Free eligibility is based on public-repository GitHub Pages; no external calls, paid services or keys. Rollback: revert this task's commit and republish the portfolio. Source: [math](docs/lab/math.mjs), [UI](docs/lab/lab.mjs), [calibration](temperature_calibration.h).
 
 ![Original breadboard prototype](assets/setup_3.jpg)
 
